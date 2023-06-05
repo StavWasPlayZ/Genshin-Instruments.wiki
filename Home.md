@@ -8,8 +8,20 @@ Genshin Instruments is a Forge mod that brings in Genshin Impact's set of instru
 
 For full documentation of gameplay, visit [the curseforge page](https://www.curseforge.com/minecraft/mc-mods/genshin-instruments). Although, if you're here, it means you're somewhat of a geek as myself, so let's get technical, shall we?
 
+Find out everything about the mod's API in the sidebar to your right!
+
 ## Quick Note
 
 This is my first ever mod and API (and its README) I ever publicly do. So, just expect some quirky stuff here and there..-
 
 I'll try my best to stay on-point, though.
+
+
+## Regarding Server and Client
+
+The instrument is built on 2 parts:
+1. **the client** is responsible for having an **instrument screen**. When the player plays a sound, it will produce a sound for themselves locally, while sending an `InstrumentPacket`s to the server - passing in their `NoteSound` object.
+2. **The server** is responsible for handling said `InstrumentPackets`s. It will play all the stuff as described by the `NoteSound` object to each individual client within a range of 16 blocks by sending them a `PlayNotePacket`.  
+It is done like so because each client can request to play a different type instance of a note's sound, as described in the instrument's *"Instrument Audio Channel Type"* setting.
+
+I just thought it's worth noting, so here it is.
