@@ -47,10 +47,10 @@ Same goes for the *INSTRUMENT_ID* field. This field is not required, however sin
 
 This class will kindly ask you to implement some methods. Let's explore their purposes and how you should handle them:
 
-## Constructor Method
+### Constructor Method
 All that the `AbstractInstrumentScreen` constructor requires is an `InterationHand` instance. This hand represents the hand of which the player currently plays the instrument with.
 
-## getInstrumentId()
+### getInstrumentId()
 Pretty self-explanatory. Just return the `INSTRUMENT_ID` we made.
 
 ### getThemeLoader()
