@@ -133,3 +133,13 @@ public class PianoScreen extends AbstractGridInstrumentScreen {
     
 }
 ```
+
+
+
+# Adding Sounds
+
+Keep in mind that, according to [this very clever Reddit user](https://www.reddit.com/r/Genshin_Impact/comments/zjm340/comment/izvl4bd/?context=3), quote:
+
+> The Genshin lyre is in C major, so transpose everything into 1-4-5 chords and play in C major
+
+## [More to come soon]
