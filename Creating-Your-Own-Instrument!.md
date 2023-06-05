@@ -3,3 +3,130 @@ In any case, this section is mostly for me to remember my stuff :P
 
 Anywho, this tutorial will assume that you are a complete beginner to the subject of modding and such in general, as it makes it easier for me to write it that way.  
 Of course, you will still need basic Java, Forge (and Minecraft) knowledge.
+
+## Notices
+
+* Instrument mod extensions are untested!
+
+* Modifying the number of rows/columns in an instrument is highly experimental. You may, however, do so by overriding the `columns`/`rows` method respectively.  
+You will then be required to re-map your instruments. For that, you may override the `noteMap` method.  
+Grid instruments will have an easier time, since they just need to pass in to `noteGrid.genKeyboardMap` their key mappings of choice in the form of a 2D array; and simply return its value.
+  * A note map **MUST** have all note buttons in it!
+
+If you encounter any issues with the above points and is sure that it is nothing but my stupidity at rise, make sure to report it to this project's [issue tracker](https://github.com/StavWasPlayZ/Genshin-Instruments/issues).
+
+### Resources
+All resources for any instrument's screen _must_ be kept under `assets\<modid>\textures\gui\instrument\<instrument>`. If this file structure is not followed, the API will not be able to detect your resources.
+
+## Our Goal
+
+We're going to start simple, and assume that all you have in mind is a simple ***grid*** instrument that inherits the 21 notes style - per se, **a piano**.
+
+<sub>_*Quick sidenote, I'd actually love to implement a piano into this mod but I just don't have the sounds for it. If you actually make it that'd be very epic and I'll be in a life's debt to you._</sub>
+
+## Creating an Instrument Screen
+
+Firstly, we'll need to create an **instrument screen**. As the name may suggest, it is the container for our instrument's GUI. Such a screen must extend the `AbstractInstrumentScreen` class.
+> **Note:** This is a **client only** class; screens do not exist on dedicated servers.
+
+This mod has a convenient implementation for grid-specific instruments called 'AbstractGridInstrument` - so let us use this in our example.  
+We will therefore annotate it as such:
+
+```java
+@ModId(PianoMod.MODID)
+@OnlyIn(Dist.CLIENT)
+public class PianoScreen extends AbstractGridInstrumentScreen {
+    public static final String INSTRUMENT_ID = "piano";
+    //...
+}
+```
+
+**Notice the `@ModId` notation** - this is a required notation for the API to know where to search for your resources in the [aforementioned section](#resources).  
+Same goes for the *INSTRUMENT_ID* field. This field is not required, however since the mod needs to know the ID of the instrument in question, it is recommended to store it there - you will need to reference it a couple of times.
+
+
+This class will kindly ask you to implement some methods. Let's explore their purposes and how you should handle them:
+
+## Constructor Method
+All that the `AbstractInstrumentScreen` constructor requires is an `InterationHand` instance. This hand represents the hand of which the player currently plays the instrument with.
+
+## getInstrumentId()
+Pretty self-explanatory. Just return the `INSTRUMENT_ID` we made.
+
+### getThemeLoader()
+This method should return an `InstrumentThemeLoader`.
+
+This class is responsible for handling the color palettes of the instrument, and will automatically assign them according to the JSON styler associated in the instrument's resources directory, under the name of `instrument_style.json`. We will explore its contents later.  
+For now, just know that our lad `AbstractInstrumentScreen` has got our back, and stores in it a neat method to create one for you. Just call `initThemeLoader`, passing both your mod and instrument's ID.
+
+#### Triggering the Theme Loader
+The initiator for this class must be called in about the same time as of the loading of the `Mod event bus`. This is so because when you call the initiator, it automatically subscribes the given JSON for any resource load event on the client, and the first one is just about when the game fires.  
+This means that if you do not call it at that time, your mod's and any resource pack that is modifying your piano will not have its effects applied until a resource load event occurs (such *F3+T* being pressed).
+
+The trick I use for it is to make the theme loader a static property of the screen class, and annotate the screen class as an `EventBusSubscriber` for the mod event bus.
+This makes the FML load the class early on in search for any methods trying to subscribe to the specified event bus.  
+We must also declare the `value` property to be of `CLIENT` for it to not attempt to load on the server.
+
+Thus, we end up with the following snippet:
+```java
+@ModId(PianoMod.MODID)
+@OnlyIn(Dist.CLIENT)
+//NOTE: There just to make it load on mod setup
+@EventBusSubscriber(bus = Bus.MOD, value = Dist.CLIENT)
+public class PianoScreen extends AbstractGridInstrumentScreen {
+    //...
+
+    private static final InstrumentThemeLoader THEME_LOADER = initThemeLoader(PianoMod.MODID, INSTRUMENT_ID);
+    @Override
+    public InstrumentThemeLoader getThemeLoader() {
+        return THEME_LOADER;
+    }
+
+    //...
+```
+
+> **NOTE:** If you want to add any other design element to the styler, you may subscribe to a *theme load event* via `InstrumentThemeLoader#addListener`.  
+> It is recommended that you make use of `InstrumentOptionsScreen` for most options, though - simply override `initInstrumentOptionsScreen`.  
+> **Use the styler for properties that make sense that only a resource pack needs to modify.**
+
+### getSounds()
+This method should return an array of `NoteSound`s. Their length must be equal to the total notes that can be pressed in such instrument - by default **21**.  
+Each one will be taken in the order of the note pressed by the player, as specified in the associated `NoteGrid`.
+
+For now, at least, we don't have such array, so let's help ourselves by simply returning `null`.
+
+### To conclude
+
+With all said and done, we end up with this class at hand:
+
+```java
+@ModId(PianoMod.MODID)
+@OnlyIn(Dist.CLIENT)
+//NOTE: There just to make it load on mod setup
+@EventBusSubscriber(bus = Bus.MOD, value = Dist.CLIENT)
+public class PianoScreen extends AbstractGridInstrumentScreen {
+    public static final String INSTRUMENT_ID = "piano";
+
+    public WindsongLyreScreen(InteractionHand hand) {
+        super(hand);
+    }
+    @Override
+    public String getInstrumentId() {
+        return INSTRUMENT_ID;
+    }
+
+
+    @Override
+    public NoteSound[] getSounds() {
+        return null;
+    }
+
+
+    private static final InstrumentThemeLoader THEME_LOADER = initThemeLoader(Main.MODID, INSTRUMENT_ID);
+    @Override
+    public InstrumentThemeLoader getThemeLoader() {
+        return THEME_LOADER;
+    }
+    
+}
+```
