@@ -2,6 +2,8 @@
 
 <img align="right" src="https://github.com/StavWasPlayZ/Genshin-Instruments/blob/master/src/main/resources/logo.png?raw=true" width="100">
 
+# Genshin Instruments Documentations
+
 Genshin Instruments is a Forge mod that brings in Genshin Impact's set of instruments into your Minecraft worlds!
 
 For full documentation of gameplay, visit [the curseforge page](https://www.curseforge.com/minecraft/mc-mods/genshin-instruments). Although, if you're here, it means you're somewhat of a geek as myself, so let's get technical, shall we?
