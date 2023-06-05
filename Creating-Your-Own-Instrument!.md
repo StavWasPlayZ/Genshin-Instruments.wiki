@@ -95,7 +95,7 @@ Each one will be taken in the order of the note pressed by the player, as specif
 
 For now, at least, we don't have such array, so let's help ourselves by simply returning `null`.
 
-### To conclude
+### To Conclude
 
 With all said and done, we end up with this class at hand:
 
