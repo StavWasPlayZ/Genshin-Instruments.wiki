@@ -20,14 +20,17 @@ All resources for any instrument's screen _must_ be kept under `assets\<modid>\t
 
 ## Our Goal
 
-We're going to start simple, and assume that all you have in mind is a simple ***grid*** instrument that inherits the 21 notes style - per se, **a piano**.
+We're going to start simple, and assume that all you have in mind is a simple ***grid*** instrument that inherits the 21 notes style - per se, ***a piano***.
 
 <sub>_*Quick sidenote, I'd actually love to implement a piano into this mod but I just don't have the sounds for it. If you actually make it that'd be very epic and I'll be in a life's debt to you._</sub>
+
+> **NOTE:** If you wish to implement an instrument that does not inherit this style, I suggest seeing the implementation of [AratakisGreatAndGloriousDrumScreen](https://github.com/StavWasPlayZ/Genshin-Instruments/blob/415a5fc69d18a463a7a91c48dde07f46b7fd88a7/src/main/java/com/cstav/genshinstrument/client/gui/screens/instrument/drum/AratakisGreatAndGloriousDrumScreen.java).  
+> More than that - just go see any of the present instruments' implementations to gain better understanding of the API. You're more than welcome to do so.
 
 ## Creating an Instrument Screen
 
 Firstly, we'll need to create an **instrument screen**. As the name may suggest, it is the container for our instrument's GUI. Such a screen must extend the `AbstractInstrumentScreen` class.
-> **Note:** This is a **client only** class; screens do not exist on dedicated servers.
+> **NOTE:** This is a **client only** class; screens do not exist on dedicated servers.
 
 This mod has a convenient implementation for grid-specific instruments called 'AbstractGridInstrument` - so let us use this in our example.  
 We will therefore annotate it as such:
@@ -95,7 +98,7 @@ Each one will be taken in the order of the note pressed by the player, as specif
 
 For now, at least, we don't have such array, so let's help ourselves by simply returning `null`.
 
-### To Conclude
+## To Conclude
 
 With all said and done, we end up with this class at hand:
 
