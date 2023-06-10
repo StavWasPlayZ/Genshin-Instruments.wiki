@@ -32,7 +32,7 @@ We're going to start simple, and assume that all you have in mind is a simple **
 Firstly, we'll need to create an **instrument screen**. As the name may suggest, it is the container for our instrument's GUI. Such a screen must extend the `AbstractInstrumentScreen` class.
 > **NOTE:** This is a **client only** class; screens do not exist on dedicated servers.
 
-This mod has a convenient implementation for grid-specific instruments called 'AbstractGridInstrument` - so let us use this in our example.  
+This mod has a convenient implementation for grid-specific instruments called `AbstractGridInstrument` - so let us use this in our example.  
 We will therefore annotate it as such:
 
 ```java
@@ -240,3 +240,31 @@ public class ModSounds {
 
 }
 ```
+
+`createInstrumentNotes` will simply register to the specified registrer all the sounds necessary for the instrument to function - those that you put in the sound directory previously.  
+The `true` argument at the end defines whether this instrument has stereo support. You can either replace it with `false` or remove this argument to specify otherwise.  
+Additionally, if your instrument is not a 3x7 grid, you may specify the rows and columns for your instruments after the stereo boolean, such as:
+```java
+NoteSoundRegistrer.createInstrumentNotes(SOUNDS, new ResourceLocation(PianoMod.MODID, "piano"), true, 5, 6)
+```
+Where the grid here would be 5x6.  
+
+> **NOTE:** You may also define singular note sounds and not a grid of them. An example can be found on the glorious drum's implementation:
+> ```java
+> GLORIOUS_DRUM = new NoteSound[] {
+>     NoteSoundRegistrer.registerNote(SOUNDS, loc("glorious_drum_don")),
+>     NoteSoundRegistrer.registerNote(SOUNDS, loc("glorious_drum_ka"))
+> }
+> ```
+> You may append a boolean argument for this method, too, to define stereo support for it.
+
+## Wrapping it up
+And that's actually it for sounds! Let's get back to our `PianoScreen` now - All we now need to do is instead of returning `null` in our `getSounds` method, we should instead return the array of sounds we've just made:
+```java
+@Override
+public NoteSound[] getSounds() {
+    return ModSounds.PIANO_NOTE_SOUNDS;
+}
+```
+
+# Making an instrument item
