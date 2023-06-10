@@ -36,7 +36,6 @@ This mod has a convenient implementation for grid-specific instruments called 'A
 We will therefore annotate it as such:
 
 ```java
-@ModId(PianoMod.MODID)
 @OnlyIn(Dist.CLIENT)
 public class PianoScreen extends AbstractGridInstrumentScreen {
     public static final String INSTRUMENT_ID = "piano";
@@ -44,8 +43,8 @@ public class PianoScreen extends AbstractGridInstrumentScreen {
 }
 ```
 
-**Notice the `@ModId` notation** - this is a required notation for the API to know where to search for your resources in the [aforementioned section](#resources).  
-Same goes for the *INSTRUMENT_ID* field. This field is not required, however since the mod needs to know the ID of the instrument in question, it is recommended to store it there - you will need to reference it a couple of times.
+The `INSTRUMENT_ID` field is not *required*, however we will have to reference the ID more than once, so it is recommended to store it there.
+The ID must match that of your item's ID.  
 
 
 This class will kindly ask you to implement some methods. Let's explore their purposes and how you should handle them:
@@ -54,7 +53,14 @@ This class will kindly ask you to implement some methods. Let's explore their pu
 All that the `AbstractInstrumentScreen` constructor requires is an `InterationHand` instance. This hand represents the hand of which the player currently plays the instrument with.
 
 ### getInstrumentId()
-Pretty self-explanatory. Just return the `INSTRUMENT_ID` we made.
+Pretty self-explanatory. Just return the `INSTRUMENT_ID` we made, paired with your mod ID:
+```java
+@Override
+public ResourceLocation getInstrumentId() {
+    return new ResourceLocation(Main.MODID, INSTRUMENT_ID);
+}
+```
+Yet again, this ID *(location)* must match that of your item's.
 
 ### getThemeLoader()
 This method should return an `InstrumentThemeLoader`.
@@ -72,7 +78,6 @@ We must also declare the `value` property to be of `CLIENT` for it to not attemp
 
 Thus, we end up with the following snippet:
 ```java
-@ModId(PianoMod.MODID)
 @OnlyIn(Dist.CLIENT)
 //NOTE: There just to make it load on mod setup
 @EventBusSubscriber(bus = Bus.MOD, value = Dist.CLIENT)
@@ -103,19 +108,18 @@ For now, at least, we don't have such array, so let's help ourselves by simply r
 With all said and done, we end up with this class at hand:
 
 ```java
-@ModId(PianoMod.MODID)
 @OnlyIn(Dist.CLIENT)
 //NOTE: There just to make it load on mod setup
 @EventBusSubscriber(bus = Bus.MOD, value = Dist.CLIENT)
 public class PianoScreen extends AbstractGridInstrumentScreen {
     public static final String INSTRUMENT_ID = "piano";
 
-    public WindsongLyreScreen(InteractionHand hand) {
+    public PianoScreen(InteractionHand hand) {
         super(hand);
     }
     @Override
-    public String getInstrumentId() {
-        return INSTRUMENT_ID;
+    public ResourceLocation getInstrumentId() {
+        return new ResourceLocation(Main.MODID, INSTRUMENT_ID);
     }
 
 
@@ -135,11 +139,84 @@ public class PianoScreen extends AbstractGridInstrumentScreen {
 ```
 
 
-
 # Adding Sounds
 
-Keep in mind that, according to [this very clever Reddit user](https://www.reddit.com/r/Genshin_Impact/comments/zjm340/comment/izvl4bd/?context=3), quote:
+> **NOTE:** Keep in mind that, according to [this very clever Reddit user](https://www.reddit.com/r/Genshin_Impact/comments/zjm340/comment/izvl4bd/?context=3), quote:
+>> The Genshin lyre is in C major, so transpose everything into 1-4-5 chords and play in C major
 
-> The Genshin lyre is in C major, so transpose everything into 1-4-5 chords and play in C major
+## NoteSound
+### Mono and Stereo
+Because of some annoying specification by OpenAL, the sound library used by Minecraft - all sounds produced on Stereo will be stuck on 100%.  
+I have thus made a system to balance quality and your bloody ears, by implementing the `NoteSound` class. There, you may define one mono sound and an optional surround version.
+Which one is chosen depends on multiple factors, but ultimately boils down to the user's preference, as set by their instrument's options.  
 
-## [More to come soon]
+If the player has chosen either Mono or Stereo sounds only, all instrument sounds are forced into the respected version - no matter the factors.  
+
+However, when Mixed (the default options) is chosen:  
+- If the instruments volume is lesser than 100%, mono sounds will ***always*** play. **This does not account for the master volume.**
+- When requested by the client, stereo sounds will always by chosen.
+- When requested by the server, only if the distance between the player and the client is lesser than the set stereo range (5 blocks), stereo will be chosen.
+
+Note that if a surround is not present, the quite obviously - mono will always be chosen.
+
+## Embedding Sounds
+### Location & Convention
+All instrument sounds should be kept under: `assets/<modid>/sounds/<instrument>/<note_number>.ogg`. If you have their stereo version too, name them `<note_number>.stereo.ogg` by convention.
+> **NOTE:** The sounds, in a grid, must be ordered from the first visual row to the last, as described here:
+> ![image](https://github.com/StavWasPlayZ/Genshin-Instruments/assets/89315181/e64f83f0-df88-42c1-bfb9-7129f4b74900)
+
+In our case, we would need 21 piano key sounds. Let us assume that we also happen to have a stereo version of the piano as well - we will thus include all 42 audio files in our instruments folder, as described earlier.
+> **NOTE**: If you only have the stereo versions of your sounds, you may use FFMPEG to channel them down to a singular mono channel.
+> This command was generated by ChatGPT, and it worked quite well for me. **Make sure to run it in your instrument sounds directory as the active directory.**
+> 
+> PowerShell:
+> ```powershell
+> Get-ChildItem -Filter "*.ogg" | ForEach-Object { ffmpeg -i $_.FullName -ac 1 -c:v copy ($_.BaseName + "_mono" + $_.Extension) }
+> ```
+> Unix Bash (Untested!):
+> ```bash
+> for file in *.ogg; do ffmpeg -i "$file" -ac 1 -c:v copy "${file%.*}_mono.${file##*.}"; done
+> ```
+> In summary, the command takes all the ".ogg" files in the current directory and converts each file's audio to mono using ffmpeg. The converted files will have "_mono" appended to their filenames before the original file extension.  
+> It is still recommended to rename your mono output files to `*.ogg` and the stereo ones to `*.stereo.ogg` in order to follow the mod's conventions, though.
+
+### sounds.json
+Forge requires you make a JSON file describing all your sounds that the mod adds, [as described here](https://docs.minecraftforge.net/en/1.12.x/effects/sounds/).  
+The keys of these sounds will be what Minecraft and the GI-API will use to reference your sounds. The naming of the sounds must follow this naming principal: `<instrument>_note_<note number>`, and for stereo types: `<instrument>_note_<note number>_stereo`.  
+All instrument sounds should channel to the `records` category.  
+
+So, your file should be constructed as something like this:
+```json
+{
+    "piano_note_0": {
+        "catrgory": "record",
+        "sounds": ["pianomod:piano/0"]
+    },
+    "piano_note_1": {
+        "category": "record",
+        "sounds": ["pianomod:piano/1"]
+    },
+    //...
+    "piano_note_20": {
+        "category": "record",
+        "sounds": ["pianomod:piano/1"]
+    },
+
+    // If you have stereo versions:
+    "piano_note_0_stereo": {
+        "catrgory": "record",
+        "sounds": ["pianomod:piano/0.stereo"]
+    },
+    "piano_note_1_stereo": {
+        "category": "record",
+        "sounds": ["pianomod:piano/1.stereo"]
+    },
+    //...
+    "piano_note_20_stereo": {
+        "category": "record",
+        "sounds": ["pianomod:piano/1.stereo"]
+    }
+}
+```
+
+Do notice how the `sounds` array refers to the location inside of our sounds directory: `piano`'s the parent directory and the files range from 0 to 20.
