@@ -266,15 +266,17 @@ public NoteSound[] getSounds() {
 # Texturing
 
 ## Instrument Styler
-`instrument_style.json` is a JSON styler file that should be present under your instrument's resources directory. It (currently only) defines the color scheme of our instrument. 2 of its properties are customizable, and required to be had:
+`instrument_style.json` is a JSON styler file that should be present under your instrument's resources directory. It (currently only) defines the color scheme of our instrument. 3 of its properties are customizable:
 ```json
 {
-    "note_theme": [20, 20, 20],
+    "note_theme": [30, 30, 30],
+    "label_theme": [20, 20, 20]
     "note_pressed_theme": [255, 249, 239]
 }
 ```
-- `note_theme` defines the RGB color of the note labels when the note is unpressed. It should be about the same color of the note button's pressed state. I'm thinking of black-ish piano keys, so I'll put all values on 20.
-- `note_theme_pressed` defines the RGB color of the note labels when the note is pressed. It should be the same as the main color of the note button's unpressed note state. By default, this value is set to `255, 249, 239`, so if you did not change the aforementioned note color - you can simply omit this property.
+- `note_theme` defines the RGB color of the note text when the note is unpressed, as well as the ring produced when pressing the notes. It should be about the same color of the note button's pressed state. I'm thinking of black-ish piano keys, so I'll put all values on `30`.
+- `label_theme` defines the RGB color of the note labels when the note is unpressed. It should be the same color of the note button's pressed state so I'll put the values on `20`.
+- `note_theme_pressed` defines the RGB color of the note text when the note is pressed. It should be the same as the main color of the note button's unpressed note state. By default, this value is set to `255, 249, 239`, so if you did not change the aforementioned note color - you can simply omit this property.
 
 > **NOTE:** If you want to add any other design elements to the styler, you may subscribe to a *theme load event* via `InstrumentThemeLoader#addListener` in a subclass, replacing it in your instrument's screen:
 > ```java
