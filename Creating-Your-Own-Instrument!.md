@@ -220,3 +220,23 @@ So, your file should be constructed as something like this:
 ```
 
 Do notice how the `sounds` array refers to the location inside of our sounds directory: `piano`'s the parent directory and the files range from 0 to 20.
+
+## Registering the sounds to the API
+
+Registering the sounds is made extremely easy on your end. And I really mean it - all you need is but a single method to handle it all.  
+You will need the general registration class, of type SoundEvent, and its contents will be as followed:
+
+```java
+public class ModSounds {
+    
+    public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, PianoMod.MODID);
+    public static void register(final IEventBus bus) {
+        SOUNDS.register(bus);
+    }
+
+    public static final NoteSound[] PIANO_NOTE_SOUNDS = NoteSoundRegistrer.createInstrumentNotes(
+        SOUNDS, new ResourceLocation(PianoMod.MODID, "piano"), true
+    )
+
+}
+```
