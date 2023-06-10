@@ -65,7 +65,7 @@ Yet again, this ID *(location)* must match that of your item's.
 ### getThemeLoader()
 This method should return an `InstrumentThemeLoader`.
 
-This class is responsible for handling the color palettes of the instrument, and will automatically assign them according to the JSON styler associated in the instrument's resources directory, under the name of `instrument_style.json`. We will explore its contents later.  
+This class is responsible for handling the color palettes of the instrument, and will automatically assign them according to the JSON styler associated in the instrument's resources directory, under the name of `instrument_style.json`. [We will explore its contents later](#instrument-styler).  
 For now, just know that our lad `AbstractInstrumentScreen` has got our back, and stores in it a neat method to create one for you. Just call `initThemeLoader`, passing both your mod and instrument's ID.
 
 #### Triggering the Theme Loader
@@ -92,10 +92,6 @@ public class PianoScreen extends AbstractGridInstrumentScreen {
 
     //...
 ```
-
-> **NOTE:** If you want to add any other design element to the styler, you may subscribe to a *theme load event* via `InstrumentThemeLoader#addListener`.  
-> It is recommended that you make use of `InstrumentOptionsScreen` for most options, though - simply override `initInstrumentOptionsScreen`.  
-> **Use the styler for properties that make sense that only a resource pack needs to modify.**
 
 ### getSounds()
 This method should return an array of `NoteSound`s. Their length must be equal to the total notes that can be pressed in such instrument - by default **21**.  
@@ -259,12 +255,55 @@ Where the grid here would be 5x6.
 > You may append a boolean argument for this method, too, to define stereo support for it.
 
 ## Wrapping it up
-And that's actually it for sounds! Let's get back to our `PianoScreen` now - All we now need to do is instead of returning `null` in our `getSounds` method, we should instead return the array of sounds we've just made:
+Let's get back to our `PianoScreen`. now, All we now need to do is instead of returning `null` in our `getSounds` method - we will return the array of sounds we've just made:
 ```java
 @Override
 public NoteSound[] getSounds() {
     return ModSounds.PIANO_NOTE_SOUNDS;
 }
 ```
+
+# Texturing
+
+## Instrument Styler
+`instrument_style.json` is a JSON styler file that should be present under your instrument's resources directory. It (currently only) defines the color scheme of our instrument. 2 of its properties are customizable, and required to be had:
+```json
+{
+    "note_theme": [20, 20, 20],
+    "note_pressed_theme": [255, 249, 239]
+}
+```
+- `note_theme` defines the RGB color of the note labels when the note is unpressed. It should be about the same color of the note button's pressed state. I'm thinking of black-ish piano keys, so I'll put all values on 20.
+- `note_theme_pressed` defines the RGB color of the note labels when the note is pressed. It should be the same as the main color of the note button's unpressed note state. By default, this value is set to `255, 249, 239`, so if you did not change the aforementioned note color - you can simply omit this property.
+
+> **NOTE:** If you want to add any other design elements to the styler, you may subscribe to a *theme load event* via `InstrumentThemeLoader#addListener` in a subclass, replacing it in your instrument's screen:
+> ```java
+>public class PianoThemeLoader extends InstrumentThemeLoader {
+>
+>    private Color nailsColor;
+>    private int parentDissapointmentAmount;
+>    //...
+>
+>    public PianoThemeLoader(ResourceLocation instrumentStyleLocation) {
+>        super(instrumentStyleLocation);
+>        addListener(this::loadPianoStuff);
+>    }
+>
+>    private void loadPianoStuff(JsonObject themeLoader) {
+>        setNailsColor(getTheme(themeLoader.get("nails_color"), Color.BLACK));
+>
+>        final JsonElement dissapointment = themeLoader.get("dissapointment");
+>        if (dissapointment.isJsonPrimitive())
+>            setDissapointmentAmount(tryGetProperty(dissapointment.getAsJsonPrimitive(), (dsp) -> dsp.getAsInt(), 1));
+>
+>        //...
+>    }
+>
+>    // Getters & setters etc.
+>
+>}
+> ```
+> It is recommended that you make use of `InstrumentOptionsScreen` for most options, though - simply override `initInstrumentOptionsScreen`.  
+> **Only use the styler for properties that make sense for a resource pack to modify.**
 
 # Making an instrument item
