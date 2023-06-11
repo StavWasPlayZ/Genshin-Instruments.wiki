@@ -296,7 +296,7 @@ public NoteSound[] getSounds() {
 >
 >        final JsonElement dissapointment = themeLoader.get("dissapointment");
 >        if (dissapointment.isJsonPrimitive())
->            setDissapointmentAmount(tryGetProperty(dissapointment.getAsJsonPrimitive(), (dsp) -> dsp.getAsInt(), 1));
+>            setDissapointmentAmount(tryGetProperty(dissapointment.getAsJsonPrimitive(), JsonPermitive::getAsInt, 1));
 >
 >        //...
 >    }
@@ -308,4 +308,35 @@ public NoteSound[] getSounds() {
 > It is recommended that you make use of `InstrumentOptionsScreen` for most options, though - simply override `initInstrumentOptionsScreen`.  
 > **Only use the styler for properties that make sense for a resource pack to modify.**
 
+## Note Background
+The note background refers to the note texture by itself. You must place the texture in your instrument's resources folder under the `note` directory, named "`note_bg.png`".
+An example of such texture may be found here:  
+![Windsong Lyre's note background sprites](https://raw.githubusercontent.com/StavWasPlayZ/Genshin-Instruments/master/src/main/resources/assets/genshinstrument/textures/gui/instrument/windsong_lyre/note/note_bg.png)
+
+It is divided into 3 parts:
+1. The unpressed note state
+2. The pressed note state
+3. Hovered/focused/other player state
+
+## Note Labels
+By default, the note grid provides you with a label sprite of 7 items. It is located under `genshinstrument:textures/gui/instrument/grid_notes.png`. You may change this to your liking by overwriting the `getNotesLocation()` method in your instrument's screen. The colors taken for the textures are provided in the JSON styler, as described earlier.
+
+## Sending an Open Packet
+To open our instrument, through any means, we need to send a packet from the *server* to the client. This is done so that the server could register the player opening it, as well as to provide a way of the client classes to not leak to the server.
+
+I have made a packet manager for my mod to use, [you may see it here](https://github.com/StavWasPlayZ/Genshin-Instruments/blob/dd912ab0338a2dc248ef814fd5463397b1a4b627/src/main/java/com/cstav/genshinstrument/networking/packets/instrument/OpenInstrumentPacket.java). It will essentially take any instrument's ID as an argument, and call Minecraft's `setScreen()` method with a new instance of your screen via a map. Feel free to use this implementation or another that suits your needs. Do note that you'll need to consider the hand of the player in your packet as well.
+
 # Making an instrument item
+An instrument item is an extension of the `InstrumentItem` class. There is no need to make a subclass for it - you may simply initiate it directly in your registrater class, like so:
+```java
+public static final RegistryObject<Item> WINDSONG_LYRE = ITEMS.register("windsong_lyre", () ->
+    new InstrumentItem(
+        (player, hand) -> ModPacketHandler.sendToClient(new OpenInstrumentPacket("piano", hand), player)
+    )
+)
+```
+
+The method you must provide to the constructor is responsible for sending an *open instrument packet* to the given player.
+**DO NOT USE ANY OF THE PROVIDED PACKETS / PACKET HANDLER. Make sure to implement your own.**
+
+And that should be it! All you now need to do is texture your item nice and neat, and your instrument is now fully implemented into the game. Enjoy!
