@@ -252,6 +252,7 @@ Where the grid here would be 5x6.
 >     NoteSoundRegistrer.registerNote(SOUNDS, loc("glorious_drum_ka"))
 > }
 > ```
+>> **NOTE:** `loc()` is just a shorthand for the resource location within my mod ID.
 > You may append a boolean argument for this method, too, to define stereo support for it.
 
 ## Wrapping it up
@@ -329,7 +330,7 @@ I have made a packet manager for my mod to use, [you may see it here](https://gi
 # Making an instrument item
 An instrument item is an extension of the `InstrumentItem` class. There is no need to make a subclass for it - you may simply initiate it directly in your registrater class, like so:
 ```java
-public static final RegistryObject<Item> WINDSONG_LYRE = ITEMS.register("windsong_lyre", () ->
+public static final RegistryObject<Item> PIANO = ITEMS.register("piano", () ->
     new InstrumentItem(
         (player, hand) -> ModPacketHandler.sendToClient(new OpenInstrumentPacket("piano", hand), player)
     )
