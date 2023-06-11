@@ -253,6 +253,7 @@ Where the grid here would be 5x6.
 > }
 > ```
 >> **NOTE:** `loc()` is just a shorthand for the resource location within my mod ID.
+>
 > You may append a boolean argument for this method, too, to define stereo support for it.
 
 ## Wrapping it up
