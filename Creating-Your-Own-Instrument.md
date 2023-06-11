@@ -358,7 +358,7 @@ The method you must provide to the constructor is responsible for sending an *op
 
 # Wrapping Up
 
-By this point, your instrument should already be fully integrated into the game. Heydad! 🙌  
+By this point, your instrument should already be fully integrated into the game. Heydad 🙌  
 This is a very "in a nutshell" tutorial - you can extend **many** more methods, and apply much more functionality of your own using the provided API. I encourage you to further explore its limitations, and produce whatever is to your liking.
 
 I will also, as a side-note, mention that `ServerUtil` provides you with 2 methods to manually send sound packets of 2 types: by player and non-player. With it, you can make any event, block, or idk what else to produce instrument sounds - and not just the regular instruments. As per se, this mod is quite extensible; so just go nuts.
