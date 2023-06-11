@@ -257,7 +257,7 @@ Where the grid here would be 5x6.
 > You may append a boolean argument for this method, too, to define stereo support for it.
 
 ## Wrapping it up
-Let's get back to our `PianoScreen`. now, All we now need to do is instead of returning `null` in our `getSounds` method - we will return the array of sounds we've just made:
+Let's get back to our `PianoScreen`. now, All we now need to do is instead of returning `null` in our `getSounds()` method - we will return the array of sounds we've just made:
 ```java
 @Override
 public NoteSound[] getSounds() {
@@ -272,12 +272,12 @@ public NoteSound[] getSounds() {
 ```json
 {
     "note_theme": [30, 30, 30],
-    "label_theme": [20, 20, 20]
+    "label_theme": [20, 20, 20],
     "note_pressed_theme": [255, 249, 239]
 }
 ```
 - `note_theme` defines the RGB color of the note text when the note is unpressed, as well as the ring produced when pressing the notes. It should be about the same color of the note button's pressed state. I'm thinking of black-ish piano keys, so I'll put all values on `30`.
-- `label_theme` defines the RGB color of the note labels when the note is unpressed. It should be the same color of the note button's pressed state so I'll put the values on `20`.
+- `label_theme` defines the RGB color of the note labels when the note is unpressed. It should be the same color of the note button's pressed state, so I'll put the values on `20`.
 - `note_theme_pressed` defines the RGB color of the note text when the note is pressed. It should be the same as the main color of the note button's unpressed note state. By default, this value is set to `255, 249, 239`, so if you did not change the aforementioned note color - you can simply omit this property.
 
 > **NOTE:** If you want to add any other design elements to the styler, you may subscribe to a *theme load event* via `InstrumentThemeLoader#addListener` in a subclass, replacing it in your instrument's screen:
@@ -323,7 +323,19 @@ It is divided into 3 parts:
 ## Note Labels
 By default, the note grid provides you with a label sprite of 7 items. It is located under `genshinstrument:textures/gui/instrument/grid_notes.png`. You may change this to your liking by overwriting the `getNotesLocation()` method in your instrument's screen. The colors taken for the textures are provided in the JSON styler, as described earlier.
 
-## Sending an Open Packet
+## Texture Model
+The Genshin Instruments mod provides you with an instrument model to inherit: `genshinstrument:item/instrument`. This is a base model that inherits the regular `minecraft:item/generated` base model, however it also applies the transformations that make the instrument appear correctly in the player's hands.  
+Here is an example for a `piano.json` item model:
+```json
+{
+    "parent": "genshinstrument:item/instrument",
+    "textures": {
+        "layer0": "pianomod:item/piano"
+    }
+}
+```
+
+# Sending an Open Packet
 To open our instrument, through any means, we need to send a packet from the *server* to the client. This is done so that the server could register the player opening it, as well as to provide a way of the client classes to not leak to the server.
 
 I have made a packet manager for my mod to use, [you may see it here](https://github.com/StavWasPlayZ/Genshin-Instruments/blob/dd912ab0338a2dc248ef814fd5463397b1a4b627/src/main/java/com/cstav/genshinstrument/networking/packets/instrument/OpenInstrumentPacket.java). It will essentially take any instrument's ID as an argument, and call Minecraft's `setScreen()` method with a new instance of your screen via a map. Feel free to use this implementation or another that suits your needs. Do note that you'll need to consider the hand of the player in your packet as well.
@@ -337,6 +349,7 @@ public static final RegistryObject<Item> PIANO = ITEMS.register("piano", () ->
     )
 )
 ```
+> **NOTE:** You can also add item properties in a 2nd argument, however the item stack will always be set to 1.
 
 The method you must provide to the constructor is responsible for sending an *open instrument packet* to the given player.
 **DO NOT USE ANY OF THE PROVIDED PACKETS / PACKET HANDLER. Make sure to implement your own.**
