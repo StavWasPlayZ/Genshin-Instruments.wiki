@@ -9,7 +9,7 @@ However, you can always reference any version's code via their respected branch 
 
 # Genshin Instruments Documentations
 
-Genshin Instruments is a Forge mod that brings in Genshin Impact's set of instruments into your Minecraft worlds!
+Genshin Instruments is a Forge and Fabric mod that brings in Genshin Impact's set of instruments into your Minecraft worlds!
 
 For full documentation of gameplay, visit [the curseforge page](https://www.curseforge.com/minecraft/mc-mods/genshin-instruments).  
 For for tutorial on playing the instruments, check out [this neat tutorial](https://www.planetminecraft.com/blog/how-to-master-the-lyre-genshin-instruments-mod/).
