@@ -2,7 +2,7 @@
 
 <img align="right" src="https://github.com/StavWasPlayZ/Genshin-Instruments/blob/master/src/main/resources/icon.png?raw=true" width="100">
 
-# Wiki Version Support: `v2.7.8 - 1.20.1`
+# Wiki Version Support: `v3.1`
 **Downgraded versions may have different API implementations.** It is always recommended to stay updated to the latest release.
 
 However, you can always reference any version's code via their respected branch tag, as well as previous versions of wiki pages.
