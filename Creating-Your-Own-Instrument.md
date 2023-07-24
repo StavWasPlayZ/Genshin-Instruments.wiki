@@ -385,7 +385,7 @@ An instrument block is any block that derives from an `AbstractInstrumentBlock`:
 ```java
 public class PianoInstrumentBlock extends AbstractInstrumentBlock {
 
-    public LyreInstrumentBlock(Properties pProperties) {
+    public PianoInstrumentBlock(Properties pProperties) {
         super(pProperties);
     }
 
