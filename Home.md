@@ -5,7 +5,7 @@
 # Wiki Version Support: `v3.1`
 **Downgraded versions may have different API implementations.** It is always recommended to stay updated to the latest release.
 
-However, you can always reference any version's code via their respected branch tag, as well as previous versions of wiki pages.
+However, you can always reference any version's code via their respected branch tag.
 
 # Genshin Instruments Documentations
 
