@@ -404,9 +404,9 @@ public class PianoInstrumentBlock extends AbstractInstrumentBlock {
 
 Notice that you will need to create your own `CustomInstrumentBlockEntity` for this to work. See [BlockEntities](https://docs.minecraftforge.net/en/1.20.x/blockentities/).
 
-> **NOTE:** Modifying the used arm pose for playing can be achieved by overriding the `initClientBlockUseAnim` method.
-
 the `instrumentPacketSender` method is the same as the item's argument. **Use your own packet handler and open packet.**
+
+> **NOTE:** Modifying the used arm pose for playing can be achieved by overriding the `initClientBlockUseAnim` method.
 
 
 # Wrapping Up
