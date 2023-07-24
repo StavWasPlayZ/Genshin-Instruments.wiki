@@ -4,33 +4,30 @@ In any case, this section is mostly for me to remember my stuff :P
 Anywho, this tutorial will assume that you are a complete beginner to the subject of modding and such in general, as it makes it easier for me to write it that way.  
 Of course, you will still need basic Java, Forge (and Minecraft) knowledge.
 
-## Notices
+## Instrument mod extensions are UNTESTED!
 
-* Instrument mod extensions are untested!
-
-* Modifying the number of rows/columns in an instrument is highly experimental. You may, however, do so by overriding the `columns`/`rows` method respectively.  
-You will then be required to re-map your instruments. For that, you may override the `noteMap` method.  
-Grid instruments will have an easier time, since they just need to pass in to `noteGrid.genKeyboardMap` their key mappings of choice in the form of a 2D array; and simply return its value.
-  * A note map **MUST** have all note buttons in it!
-
-If you encounter any issues with the above points and is sure that it is nothing but my stupidity at rise, make sure to report it to this project's [issue tracker](https://github.com/StavWasPlayZ/Genshin-Instruments/issues).
+If you encounter any issues regarding the subject or any aspect of the API, and are sure that it is nothing but my stupidity at rise, make sure to report it to this project's [issue tracker](https://github.com/StavWasPlayZ/Genshin-Instruments/issues).
 
 ### Resources
 All resources for any instrument's screen _must_ be kept under `assets\<modid>\textures\gui\instrument\<instrument>`. If this file structure is not followed, the API will not be able to detect your resources.
 
 ## Our Goal
 
-We're going to start simple, and assume that all you have in mind is a simple ***grid*** instrument that inherits the 21 notes style - per se, ***a piano***.
+We're going to start simple, and assume that all you have in mind is a simple ***grid*** instrument that inherits the 7x3 (21) notes style - per se, ***a piano***.
 
 <sub>_*Quick sidenote, I'd actually love to implement a piano into this mod but I just don't have the sounds for it. If you actually make it that'd be very epic and I'll be in a life's debt to you._</sub>
 
-> **NOTE:** If you wish to implement an instrument that does not inherit this style, I suggest seeing the implementation of [AratakisGreatAndGloriousDrumScreen](https://github.com/StavWasPlayZ/Genshin-Instruments/blob/415a5fc69d18a463a7a91c48dde07f46b7fd88a7/src/main/java/com/cstav/genshinstrument/client/gui/screens/instrument/drum/AratakisGreatAndGloriousDrumScreen.java).  
-> More than that - just go see any of the present instruments' implementations to gain better understanding of the API. You're more than welcome to do so.
+> **NOTES:**
+> - Modifying the number of rows/columns in a grid-type instrument instrument is **highly experimental (and untested)**! You may, however, do so by overriding the `columns`/`rows` methods respectively within your custom `AbstractGridInstrumentScreen` (see [Creating an Instrument](#creating_an_instrument)).
+> - **Any** instrument style that does not inherit the default 7x3 instrument style will be required to re-map its instrument's key map. For that, you may override the `noteMap` method.  
+Grid instruments will have an easier time, since they just need to pass in to `noteGrid.genKeyboardMap` their key mappings of choice in the form of a 2D array; and simply return its value.
+>   * A note map **MUST** have all note buttons in it!
+> - If you wish to implement an instrument that does not inherit a grid style, you may use the generic `AbstractInstrumentScreen`. I suggest look into the implementation of [Arataki's Great and Glorious Drum](https://github.com/StavWasPlayZ/Genshin-Instruments/tree/14f3599908b16b05d24610ec268943ea79c4faaa/src/main/java/com/cstav/genshinstrument/client/gui/screens/instrument/drum).
 
 ## Creating an Instrument Screen
 
 Firstly, we'll need to create an **instrument screen**. As the name may suggest, it is the container for our instrument's GUI. Such a screen must extend the `AbstractInstrumentScreen` class.
-> **NOTE:** This is a **client only** class; screens do not exist on dedicated servers.
+> **NOTE:** This is a **client-only** class; screens do not exist on dedicated servers.
 
 This mod has a convenient implementation for grid-specific instruments called `AbstractGridInstrument` - so let us use this in our example.  
 We will therefore annotate it as such:
@@ -43,8 +40,8 @@ public class PianoScreen extends AbstractGridInstrumentScreen {
 }
 ```
 
-The `INSTRUMENT_ID` field is not *required*, however we will have to reference the ID more than once, so it is recommended to store it there.
-The ID must match that of your item's ID.  
+The `INSTRUMENT_ID` field is not *required*, however we will have to reference the ID more than once, so it is recommended to store it there.  
+**This ID must match that of your item's ID.**
 
 
 This class will kindly ask you to implement some methods. Let's explore their purposes and how you should handle them:
@@ -60,21 +57,21 @@ public ResourceLocation getInstrumentId() {
     return new ResourceLocation(Main.MODID, INSTRUMENT_ID);
 }
 ```
-Yet again, this ID *(location)* must match that of your item's.
 
 ### getThemeLoader()
-This method should return an `InstrumentThemeLoader`.
+This method should return an instance of an `InstrumentThemeLoader`.
 
 This class is responsible for handling the color palettes of the instrument, and will automatically assign them according to the JSON styler associated in the instrument's resources directory, under the name of `instrument_style.json`. [We will explore its contents later](#instrument-styler).  
 For now, just know that our lad `AbstractInstrumentScreen` has got our back, and stores in it a neat method to create one for you. Just call `initThemeLoader`, passing both your mod and instrument's ID.
 
 #### Triggering the Theme Loader
-The initiator for this class must be called in about the same time as of the loading of the `Mod event bus`. This is so because when you call the initiator, it automatically subscribes the given JSON for any resource load event on the client, and the first one is just about when the game fires.  
-This means that if you do not call it at that time, your mod's and any resource pack that is modifying your piano will not have its effects applied until a resource load event occurs (such *F3+T* being pressed).
+The initiator for this class must be called upon game startup. This is so because upon its construction, it automatically subscribes this instrument for any resource load events on the client; and the first one is just about when the game fires.  
+This means that if we do not call it at that time, your mod's and any resource pack that is modifying your instrument will not have its effects applied until a resource load event occurs (such *F3+T* being pressed).
 
 The trick I use for it is to make the theme loader a static property of the screen class, and annotate the screen class as an `EventBusSubscriber` for the mod event bus.
-This makes the FML load the class early on in search for any methods trying to subscribe to the specified event bus.  
+This makes the FML load the class early in, quite a lazy way.  
 We must also declare the `value` property to be of `CLIENT` for it to not attempt to load on the server.
+> Alternatively, you could make a dummy static method in your instrument class and call it upon client setup, or call a `forName`/`loadClass` method on said class. Either one will work.
 
 Thus, we end up with the following snippet:
 ```java
@@ -93,11 +90,10 @@ public class PianoScreen extends AbstractGridInstrumentScreen {
     //...
 ```
 
-### getSounds()
-This method should return an array of `NoteSound`s. Their length must be equal to the total notes that can be pressed in such instrument - by default **21**.  
-Each one will be taken in the order of the note pressed by the player, as specified in the associated `NoteGrid`.
+### getSounds() *(grid-only)*
+This method should return an array of `NoteSound`s. Its length must be equal to the total notes that can be pressed in your instrument, and its order [will later be described](#location_and_convention).
 
-For now, at least, we don't have such array, so let's help ourselves by simply returning `null`.
+For now, at least, we don't have such array; so let's help ourselves by simply returning `null`.
 
 ## To Conclude
 
@@ -142,18 +138,17 @@ public class PianoScreen extends AbstractGridInstrumentScreen {
 
 ## NoteSound
 ### Mono and Stereo
-Because of some annoying specification by OpenAL, the sound library used by Minecraft - all sounds produced on Stereo will be stuck on 100%.  
-I have thus made a system to balance quality and your bloody ears, by implementing the `NoteSound` class. There, you may define one mono sound and an optional surround version.
-Which one is chosen depends on multiple factors, but ultimately boils down to the user's preference, as set by their instrument's options.  
+Because of some annoying specification by OpenAL, the sound library used by Minecraft - **all sounds produced on Stereo will be stuck on 100%**.  
+I have thus made a system to balance quality and your bloody ears, by implementing the `NoteSound` class. There, you may define a mono sound and an optional stereo version.
+Which one is chosen depends on multiple factors, but ultimately boils down to the user's preference, as set by their instrument's options;
 
-If the player has chosen either Mono or Stereo sounds only, all instrument sounds are forced into the respected version - no matter the factors.  
-
+If the player has chosen either Mono or Stereo sounds only, all instrument sounds are forced into the respected version.  
 However, when Mixed (the default options) is chosen:  
 - If the instruments volume is lesser than 100%, mono sounds will ***always*** play. **This does not account for the master volume.**
 - When requested by the client, stereo sounds will always by chosen.
 - When requested by the server, only if the distance between the player and the client is lesser than the set stereo range (5 blocks), stereo will be chosen.
 
-Note that if a surround is not present, the quite obviously - mono will always be chosen.
+Note that if a stereo version is not supplied, then quite obviously - mono will always be chosen.
 
 ## Embedding Sounds
 ### Location & Convention
