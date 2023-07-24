@@ -364,7 +364,7 @@ To open our instrument, through any means, we need to send a packet from the *se
 
 The mod uses [`OpenInstrumentPacket`](https://github.com/StavWasPlayZ/Genshin-Instruments/blob/14f3599908b16b05d24610ec268943ea79c4faaa/src/main/java/com/cstav/genshinstrument/networking/packet/instrument/OpenInstrumentPacket.java); It will essentially take any instrument's ID as an argument, and call Minecraft's `setScreen()` method with a new instance of your screen via a map. Feel free to use this implementation or another that suits your needs.
 
-# Making an instrument item
+# Making an Instrument Item
 An instrument item is an extension of the `InstrumentItem` class. There is no need to make a subclass for it - you may simply initiate it directly in your registrater class, like so:
 ```java
 public static final RegistryObject<Item> PIANO = ITEMS.register("piano", () ->
@@ -378,7 +378,7 @@ public static final RegistryObject<Item> PIANO = ITEMS.register("piano", () ->
 The method you must provide to the constructor is responsible for sending an *open instrument packet* to the given player.
 **DO NOT USE ANY OF THE PROVIDED PACKETS / PACKET HANDLER. Make sure to implement your own.**
 
-# Making an instrument block **(Coming version `v3.2` or later)**
+# Making an Instrument Block **(Coming version `v3.2` or later)**
 A piano is most likely a block rather than an item.
 
 An instrument block is any block that derives from an `AbstractInstrumentBlock`:
