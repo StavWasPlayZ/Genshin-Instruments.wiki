@@ -196,7 +196,7 @@ public static final NoteSound[] BANJO = new NoteSound[] {
 
 To implement your own custom `SoundEvent`s, see [this Forge tutorial](https://docs.minecraftforge.net/en/1.12.x/effects/sounds/).
 
-You may now skip to [the end](#wrapping_it_up).
+You may now skip to [the end](#wrapping-it-up).
 
 ### Location & Convention
 All instrument sounds should be kept under: `assets/<modid>/sounds/<instrument>/<note_number>.ogg`. If you have their stereo version too, name them `<note_number>.stereo.ogg` by convention.
