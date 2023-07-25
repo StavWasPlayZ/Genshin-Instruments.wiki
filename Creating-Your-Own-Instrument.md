@@ -388,7 +388,17 @@ It is divided into 3 parts:
 3. Hovered/focused/foreign player state
 
 ## Note Labels
-By default, the note grid provides you with a label sprite of 7 items (as in **7 rows**). It is located under `genshinstrument:textures/gui/instrument/grid_notes.png`. You may change this to your liking by overwriting the `getNoteSymbolsLocation()` (or `getNoteLocation()` in version v3.1 or lower) method in your instrument's screen. The colors taken for the textures are taken from the instrument styler, as described earlier.
+By default, the note grid provides you with a label sprite of 7 items representing the do-re-mi/ABC. It is located under `genshinstrument:textures/gui/instrument/grid_notes.png`. You may change this to your liking by overwriting the `getNoteSymbolsLocation()` method in your instrument's screen. The colors taken for the textures are taken from the instrument styler, as described earlier.
+
+> **NOTE:** The grid instrument will shift the displayed label based on its offset to the ABC. If you want to make it be consistent to their set rows (or any other variable as such), you may override the `updateNoteLabel()` method under your `NoteGridButton()` (override `initNoteGrid()` to customize the buttons on your grid):
+
+```java
+@Override
+public void updateNoteLabel() {
+    super.updateNoteLabel();
+    noteRenderer.noteTextureRow = row; // or anything else
+}
+```
 
 ## Texture Model
 The Genshin Instruments mod provides you with an instrument model to inherit: `genshinstrument:item/instrument`. This is a base model that inherits the regular `minecraft:item/generated` base model, however it also applies the transformations that make the instrument appear correctly in the player's hands.  
