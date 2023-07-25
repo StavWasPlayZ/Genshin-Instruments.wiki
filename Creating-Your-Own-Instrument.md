@@ -118,7 +118,7 @@ You most likely would like to return `false` here. I am the only one who is allo
 
 Nevertheless, it's just an indicator for the mod to pop-up a disclaimer before the first usage of a Genshin instrument. It is likely you don't require this.
 
-### isSSTI() *(optional)*
+### isSSTI() *(optional) - coming in `v3.2` or later* 
 This boolean will define whether your grid instrument is a Singular Sound-Type Instrument. This means that you only need to provide **1** note sound to the instrument, and it will adjust its pitch automatically for you!
 
 Note that enabling this feature will disable your ability to manually pitch the instrument in-game. It generally is always better to implement the full sounds, though, for the better quality.
@@ -186,7 +186,7 @@ Note that if a stereo version is not supplied, then quite obviously - mono will 
 
 ## Embedding Sounds
 
-### For SSTI Instruments
+### For SSTI Instruments - **coming in `v3.2` or later**
 All you have to do is just declare which `SoundEvent` you wish to have your instrument tune for you. Something like so:
 ```java
 public static final NoteSound[] BANJO = new NoteSound[] {
