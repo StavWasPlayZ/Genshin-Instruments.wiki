@@ -85,6 +85,23 @@ public class PianoScreen extends AbstractGridInstrumentScreen {
     //...
 ```
 
+### getSourcePath() *(optional)*
+You can define here a different resource location than the one specified earlier to make the API point to it. It is useful for taking existing resources for the existing mod.
+
+For instance, the Floral Zither:
+```java
+@Override
+protected ResourceLocation getSourcePath() {
+    return new ResourceLocation(GInstrumentMod.MODID, FloralZitherScreen.INSTRUMENT_ID);
+}
+```
+
+You will also need to match this entry with your theme loader:
+```java
+private static final InstrumentThemeLoader THEME_LOADER = initThemeLoader(GInstrumentMod.MODID, FloralZitherScreen.INSTRUMENT_ID);
+```
+
+
 ### getSounds() *(grid-only)*
 This method should return an array of `NoteSound`s. Its length must be equal to the total notes that can be pressed in your instrument, and its order [will later be described](#location_&_convention).
 
@@ -118,7 +135,7 @@ You most likely would like to return `false` here. I am the only one who is allo
 
 Nevertheless, it's just an indicator for the mod to pop-up a disclaimer before the first usage of a Genshin instrument. It is likely you don't require this.
 
-### isSSTI() *(optional) - coming in `v3.2` or later* 
+### isSSTI() *(optional)*
 This boolean will define whether your grid instrument is a Singular Sound-Type Instrument. This means that you only need to provide **1** note sound to the instrument, and it will adjust its pitch automatically for you!
 
 Note that enabling this feature will disable your ability to manually pitch the instrument in-game. It generally is always better to implement the full sounds, though, for the better quality.
@@ -186,7 +203,7 @@ Note that if a stereo version is not supplied, then quite obviously - mono will 
 
 ## Embedding Sounds
 
-### For SSTI Instruments - **coming in `v3.2` or later**
+### For SSTI Instruments
 All you have to do is just declare which `SoundEvent` you wish to have your instrument tune for you. Something like so:
 ```java
 public static final NoteSound[] BANJO = new NoteSound[] {
@@ -402,7 +419,7 @@ public static final RegistryObject<Item> PIANO = ITEMS.register("piano", () ->
 The method you must provide to the constructor is responsible for sending an *open instrument packet* to the given player.
 **DO NOT USE ANY OF THE PROVIDED PACKETS / PACKET HANDLER. Make sure to implement your own.**
 
-# Making an Instrument Block **(Coming version `v3.2` or later)**
+# Making an Instrument Block
 A piano is most likely a block rather than an item.
 
 An instrument block is any block that derives from an `AbstractInstrumentBlock`:
