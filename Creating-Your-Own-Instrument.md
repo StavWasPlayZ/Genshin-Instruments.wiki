@@ -17,12 +17,7 @@ We're going to start simple, and assume that all you have in mind is a simple **
 
 <sub>_*Quick sidenote, I'd actually love to implement a piano into this mod but I just don't have the sounds for it. If you actually make it that'd be very epic and I'll be in a life's debt to you._</sub>
 
-> **NOTES:**
-> - Modifying the number of rows/columns in a grid-type instrument instrument is **highly experimental (and untested)**! You may, however, do so by overriding the `columns`/`rows` methods respectively within your custom `AbstractGridInstrumentScreen` (see [Creating an Instrument](#creating_an_instrument)).
-> - **Any** instrument style that does not inherit the default 7x3 instrument style will be required to re-map its instrument's key map. For that, you may override the `noteMap` method.  
-Grid instruments will have an easier time, since they just need to pass in to `noteGrid.genKeyboardMap` their key mappings of choice in the form of a 2D array; and simply return its value.
->   * A note map **MUST** have all note buttons in it!
-> - If you wish to implement an instrument that does not inherit a grid style, you may use the generic `AbstractInstrumentScreen`. I suggest look into the implementation of [Arataki's Great and Glorious Drum](https://github.com/StavWasPlayZ/Genshin-Instruments/tree/14f3599908b16b05d24610ec268943ea79c4faaa/src/main/java/com/cstav/genshinstrument/client/gui/screens/instrument/drum).
+> **NOTE:** If you wish to implement an instrument that does not inherit a grid style, you may use the generic `AbstractInstrumentScreen`. I suggest look into the implementation of [Arataki's Great and Glorious Drum](https://github.com/StavWasPlayZ/Genshin-Instruments/tree/14f3599908b16b05d24610ec268943ea79c4faaa/src/main/java/com/cstav/genshinstrument/client/gui/screens/instrument/drum).
 
 ## Creating an Instrument Screen
 
@@ -118,6 +113,16 @@ public class VintageLyreScreen extends AbstractGridInstrumentScreen {
 
 Note that this array will *wrap around* once it goes out of bounds, so if you have a layout that spans across all 3 rows, you can just omit the other 2.
 
+### isGenshinInstrument()
+You most likely would like to return `false` here. I am the only one who is allowed to set this to true >:)
+
+Nevertheless, it's just an indicator for the mod to pop-up a disclaimer before the first usage of a Genshin instrument. It is likely you don't require this.
+
+### isSSTI() *(optional)*
+This boolean will define whether your grid instrument is a Singular Sound-Type Instrument. This means that you only need to provide **1** note sound to the instrument, and it will adjust its pitch automatically for you!
+
+Note that enabling this feature will disable your ability to manually pitch the instrument in-game. It generally is always better to implement the full sounds, though, for the better quality.
+
 ## To Conclude
 
 With all said and done, we end up with this class at hand:
@@ -143,6 +148,10 @@ public class PianoScreen extends AbstractGridInstrumentScreen {
         return null;
     }
 
+    @Override
+    public boolean isGenshinInstrument() {
+        return false;
+    }
 
     private static final InstrumentThemeLoader THEME_LOADER = initThemeLoader(Main.MODID, INSTRUMENT_ID);
     @Override
@@ -153,11 +162,13 @@ public class PianoScreen extends AbstractGridInstrumentScreen {
 }
 ```
 
+> **NOTE**: You can also modify the amount of rows/columns in a grid instrument. Simply override the `rows()`/`columns()` methods.
+Do note that the default keybinds will match up to **8 rows** and **3 columns**. If you wish to extend or modify this in any way, override `noteMap` as well, providing the mappings of keys to note buttons.  
+> For a grid, all you must do is simply pass in to `noteGrid.genKeyboardMap` your key mappings of choice in the form of a 2D array, and return its value.
+>  - **ALL** notes must be put in the notes map.
+
 
 # Adding Sounds
-
-> **NOTE:** Keep in mind that, according to [this very clever Reddit user](https://www.reddit.com/r/Genshin_Impact/comments/zjm340/comment/izvl4bd/?context=3), quote:
->> The Genshin lyre is in C major, so transpose everything into 1-4-5 chords and play in C major
 
 ## `NoteSound`
 ### Mono and Stereo
@@ -174,6 +185,19 @@ However, when Mixed (the default options) is chosen:
 Note that if a stereo version is not supplied, then quite obviously - mono will always be chosen.
 
 ## Embedding Sounds
+
+### For SSTI Instruments
+All you have to do is just declare which `SoundEvent` you wish to have your instrument tune for you. Something like so:
+```java
+public static final NoteSound[] BANJO = new NoteSound[] {
+    new NoteSound(NoteBlockInstrument.BANJO.getSoundEvent().get(), Optional.empty())
+}
+```
+
+To implement your own custom `SoundEvent`s, see [this Forge tutorial](https://docs.minecraftforge.net/en/1.12.x/effects/sounds/).
+
+You may now skip [almost to the end](#wrapping_it_up).
+
 ### Location & Convention
 All instrument sounds should be kept under: `assets/<modid>/sounds/<instrument>/<note_number>.ogg`. If you have their stereo version too, name them `<note_number>.stereo.ogg` by convention.
 > **NOTE:** The sounds, in a grid, must be ordered from the first visual row to the last, as described here:
