@@ -88,9 +88,9 @@ public class PianoScreen extends AbstractGridInstrumentScreen {
 ```
 
 ### getSourcePath() *(optional)*
-You can define here a different resource location than the one specified earlier to make the API point to it. It is useful for taking existing resources for the existing mod.
+You can define here a different resource location than the one specified earlier to make the API point to it. It is useful for taking existing resources from already existing instruments.
 
-For instance, the Floral Zither:
+For instance, let us point to the Floral Zither:
 ```java
 @Override
 protected ResourceLocation getSourcePath() {
