@@ -53,6 +53,8 @@ public ResourceLocation getInstrumentId() {
 }
 ```
 
+If you plan on copying an source directory, consider skipping [texturing](#texturing).
+
 ### getThemeLoader()
 This method should return an instance of an `InstrumentThemeLoader`.
 
