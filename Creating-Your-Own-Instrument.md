@@ -4,11 +4,7 @@ In any case, this section is mostly for me to remember my stuff :P
 Anywho, this tutorial will assume that you are a complete beginner to the subject of modding and such in general, as it makes it easier for me to write it that way.  
 Of course, you will still need basic Java, Forge (and Minecraft) knowledge.
 
-## Instrument mod extensions are UNTESTED!
-
-If you encounter any issues regarding the subject or any aspect of the API, and are sure that it is nothing but my stupidity at rise, make sure to report it to this project's [issue tracker](https://github.com/StavWasPlayZ/Genshin-Instruments/issues).
-
-### Resources
+## Resources
 All resources for any instrument's screen _must_ be kept under `assets\<modid>\textures\gui\instrument\<instrument>`. If this file structure is not followed, the API will not be able to detect your resources.
 
 ## Our Goal
