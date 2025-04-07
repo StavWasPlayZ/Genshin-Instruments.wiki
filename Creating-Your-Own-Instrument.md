@@ -228,9 +228,9 @@ In our case, we would need 21 piano key sounds. Let us assume that we also happe
 >     ```powershell
 >     Get-ChildItem -Filter "*.ogg" | ForEach-Object { ffmpeg -i $_.FullName -ac 1 -c:v copy ($_.BaseName + "_mono" + $_.Extension) }
 >     ```
->     Unix Bash (Untested!):
+>     Unix Bash:
 >     ```bash
->     for file in *.ogg; do ffmpeg -i "$file" -ac 1 -c:v copy "${file%.*}_mono.${file##*.}"; done
+>     for file in *.ogg; do ffmpeg -i "$file" -ac 1 -c:a libvorbis -q:a 5 "mono_$file"; done
 >     ```
 >     In summary, the command takes all the ".ogg" files in the current directory and converts each file's audio to mono using ffmpeg. The converted files will have "_mono" appended to their filenames before the original file extension.  
 >     It is still recommended to rename your mono output files to `*.ogg` and the stereo ones to `*.stereo.ogg` in order to follow the mod's conventions, though.
