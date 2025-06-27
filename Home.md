@@ -5,7 +5,11 @@
 # Wiki Version Support: `v3.2`
 **Downgraded versions may have different API implementations.** It is always recommended to stay updated to the latest release.
 
-However, you can always reference any version's code via their respected branch tag.
+However, you can always browse any version's source code via their respected branch tag (up until v3.3).
+
+
+## This wiki is MOSTLY OUTDATED.
+You may browse this wiki to get the pig picture of the API and its usages. However, in addition, I highly recommend viewing the source code of [Even More Instruments](https://github.com/StavWasPlayZ/Even-More-Instruments/issues) to seek specific features you may want to achieve as well. :\D
 
 # Genshin Instruments Documentations
 
